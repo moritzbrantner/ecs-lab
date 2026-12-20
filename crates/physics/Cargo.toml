@@ -7,8 +7,8 @@ rust-version.workspace = true
 
 [dependencies]
 ecs-workload = { path = "../workload" }
-geometry-kernels = { git = "https://github.com/moritzbrantner/rust-kernels", rev = "bfb173947cea272df35ff70306eb0eb559040827" }
-spatial-kernels = { git = "https://github.com/moritzbrantner/rust-kernels", rev = "bfb173947cea272df35ff70306eb0eb559040827" }
+geometry-kernels = { git = "https://github.com/moritzbrantner/rust-kernels", rev = "fdf6efe72a1e223ead746323b331f0932f344d51" }
+spatial-kernels = { git = "https://github.com/moritzbrantner/rust-kernels", rev = "fdf6efe72a1e223ead746323b331f0932f344d51" }
 
 [dev-dependencies]
 ecs-reference = { path = "../reference" }

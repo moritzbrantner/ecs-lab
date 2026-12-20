@@ -234,7 +234,7 @@ checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
 [[package]]
 name = "geometry-kernels"
 version = "0.1.0"
-source = "git+https://github.com/moritzbrantner/rust-kernels?rev=bfb173947cea272df35ff70306eb0eb559040827#bfb173947cea272df35ff70306eb0eb559040827"
+source = "git+https://github.com/moritzbrantner/rust-kernels?rev=fdf6efe72a1e223ead746323b331f0932f344d51#fdf6efe72a1e223ead746323b331f0932f344d51"
 dependencies = [
  "spatial-kernels",
 ]
@@ -629,7 +629,7 @@ dependencies = [
 [[package]]
 name = "spatial-kernels"
 version = "0.1.0"
-source = "git+https://github.com/moritzbrantner/rust-kernels?rev=bfb173947cea272df35ff70306eb0eb559040827#bfb173947cea272df35ff70306eb0eb559040827"
+source = "git+https://github.com/moritzbrantner/rust-kernels?rev=fdf6efe72a1e223ead746323b331f0932f344d51#fdf6efe72a1e223ead746323b331f0932f344d51"
 
 [[package]]
 name = "stable_deref_trait"
