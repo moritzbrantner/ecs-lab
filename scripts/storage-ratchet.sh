@@ -21,3 +21,9 @@ python3 -m unittest discover -s scripts -p 'test_storage_ratchet.py'
 cargo run --locked --release -p ecs-runner --bin storage-benchmark | tee "$temporary/evidence.txt"
 python3 scripts/storage_ratchet.py --baseline "$baseline" \
   --evidence "$temporary/evidence.txt" "${previous[@]}"
+
+# CI validates these documents against the shared schema.
+if [[ -n "${PERFORMANCE_EVIDENCE_DIR:-}" ]]; then
+  python3 scripts/storage_evidence.py \
+    --evidence "$temporary/evidence.txt" --output "$PERFORMANCE_EVIDENCE_DIR"
+fi

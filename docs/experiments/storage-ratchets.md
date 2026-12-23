@@ -17,6 +17,10 @@ The version-one matrix contains nine fixtures and 36 implementation rows:
   component removals that force dense-index and query-row repairs.
 - The same distant-ID workload followed by non-tail despawns and an empty integration.
 
+The fixtures live in `crates/storage-matrix`, so that the benchmark and the Storage page of
+the site run the same code. Its property test applies random operations, valid or not, to all
+four storages and compares the error and the world after every single one.
+
 Each fixture proves canonical final-snapshot parity against the reference model and
 independently asserts its useful integration count and final live-entity count before
 publishing evidence or timings. Native tests repeat the matrix to check deterministic
@@ -35,6 +39,9 @@ live entities and materialized snapshot entities must match exactly. Other colum
 upper bounds: integration scans, integration component lookups, table transitions,
 query-cache updates, snapshot scans, entity index entries, component/query index slots,
 query rows and peak component/query slots sampled after each operation.
+
+With `PERFORMANCE_EVIDENCE_DIR` set, the gate also writes one Performance Evidence document per
+row. CI validates them against the schema of `performance-evidence`.
 
 Counters use the existing storage probes. They describe logical data-structure work and
 allocated page slots, **not allocator bytes, retained Vec capacity, CPU instructions or

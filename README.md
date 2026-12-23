@@ -18,13 +18,15 @@ The 3D crate owns `BouncingRoom3dScenario`: 48 spinning dynamic boxes with varie
 
 ## Interactive Pages demo and WebGPU
 
-The main Pages workbench remains useful for small editable ECS/material experiments. JavaScript owns only interaction state and visualization: the browser synchronizes experiment inputs into WebAssembly and Rust produces the canonical frame.
+[moritzbrantner.github.io/ecs-lab](https://moritzbrantner.github.io/ecs-lab/) is built from `web/` and has three pages:
 
-The dedicated physics playground at [moritzbrantner.github.io/ecs-lab/physics/](https://moritzbrantner.github.io/ecs-lab/physics/) runs the dense `BouncingRoom3dScenario`. Rust/Wasm supplies X/Y/Z positions, 3D collider extents, material metadata, and exact collision-pair words. The browser interpolates only between consecutive authoritative Rust frames for smoother motion.
+- **World** edits the components of up to 24 entities. Rust computes every step and reports which entities overlap.
+- **Physics** (`/physics/?scene=tower&step=120`) replays four Rapier simulations: the dense `BouncingRoom3dScenario`, a tower, a die and six materials. Every frame shown is a Rust step at 60 Hz.
+- **Storage** (`/evidence/`) compares the counted work of the four storages, from the committed `.performance/storage-ratchet.tsv` or for a workload of your own. The page can repeat every committed count in the browser.
 
-The camera is presentation state only. Drag inside the scene to orbit, Shift-drag or right-drag to pan, use the mouse wheel to zoom, and double-click or use the in-stage reset control to restore the canonical view. Camera input never feeds the physics engine. The optional timeline matrix also remains presentation-only.
+JavaScript owns only interaction state and visualization. Camera input never reaches the physics engine.
 
-WebGPU has two deliberately separate roles in the 3D demo. A raw browser WebGPU render pipeline draws the cutaway room when an adapter is available, with a Canvas 3D fallback otherwise. Separately, the existing WebGPU all-pairs compute path receives the exact Rust-produced final-frame 3D AABBs and is accepted only when its pair bitset matches Rust word-for-word. Neither GPU path owns physics response, contact-set iteration, or time-of-impact decisions.
+WebGPU has two separate roles. It draws the scenes, with a Canvas 2D fallback, and with `?webgpu=1` a compute shader repeats the all-pairs overlap test on the exact Rust bounds. That result is accepted only when its pair bitset matches Rust word for word. Neither path owns physics response, contact-set iteration, or time-of-impact decisions.
 
 The deterministic `falling-boxes` and material `BouncingRoomScenario` fixtures run through reference, sparse-set, cached-sparse, and archetype-table storage before timing, so the storage candidates also prove parity under physics-generated mutations. See `docs/experiments/physics.md` for the solver, compatibility, collision, and compute ownership contracts.
 
@@ -36,6 +38,8 @@ cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
 cargo fmt --all -- --check
 ```
+
+Work on the site with `bash scripts/build-wasm.sh`, then `bun install` and `bun run dev` in `web/`. `bun run check` and `bun run test:browser` are its checks.
 
 Run the named benchmark suite with:
 

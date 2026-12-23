@@ -43,7 +43,7 @@ const difference = (page: Page, ...pictures: string[]) =>
     let different = 0;
     for (let at = 0; at < data.length; at += 4) {
       const row = Math.floor(at / 4 / width);
-      if (row < 3 || row > height - 4) continue;
+      if (row < 10 || row >= height - 10) continue;
       const other = [0, 1, 2].map((channel) =>
         second ? second.data[at + channel]! : data[background + channel]!,
       );
@@ -111,7 +111,7 @@ for (const scene of ["room", "tower", "die"]) {
 
     const playback = page.getByRole("region", { name: "Playback" });
     await playback.getByRole("button", { name: "Run" }).click();
-    await expect(playback).toContainText(/Step[1-9]\d* of/);
+    await expect(playback).toContainText(/Step([3-9]\d|\d{3}) of/);
     await playback.getByRole("button", { name: "Pause" }).click();
     await expect(page).toHaveURL(/step=\d+/);
     const after = await shoot(page);
