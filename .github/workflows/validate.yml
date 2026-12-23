@@ -9,6 +9,9 @@ on:
 permissions:
   contents: read
 
+env:
+  PERFORMANCE_EVIDENCE_REV: d1ac2e4ee95196787e36982705a6a5b1a2099ffc
+
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -24,6 +27,17 @@ jobs:
         run: |
           cargo fetch --locked
           cargo fetch --locked --manifest-path experiments/tower-wgpu-renderer/Cargo.toml
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: latest
+
+      # The fast tier also checks, tests and builds the site.
+      - name: Build WebAssembly
+        run: bash scripts/build-wasm.sh
+      - name: Install web dependencies
+        working-directory: web
+        run: bun install --frozen-lockfile
 
       - name: Run fast validation tier
         uses: moritzbrantner/coding-tooling@631adcba2831dd2197b346582f074a41b4db3f11
@@ -78,26 +92,68 @@ jobs:
       - name: Enforce deterministic storage ratchets
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          PERFORMANCE_EVIDENCE_DIR: ${{ runner.temp }}/performance-evidence
         run: bash scripts/storage-ratchet.sh
+
+      - name: Validate performance evidence
+        run: |
+          pipx run check-jsonschema==0.40.0 \
+            --schemafile "https://raw.githubusercontent.com/moritzbrantner/performance-evidence/$PERFORMANCE_EVIDENCE_REV/schema/performance-evidence.schema.json" \
+            "$RUNNER_TEMP"/performance-evidence/*.json
 
       - name: Exercise benchmark fixtures
         run: bash scripts/benchmark.sh smoke
 
-  build-pages:
-    if: ${{ github.event_name != 'pull_request' }}
-    name: Build or reuse validated Pages artifact
-    permissions:
-      actions: read
-      contents: read
-      packages: read
-    uses: moritzbrantner/reusable-workflows/.github/workflows/build-artifact.yml@db09812c4c69770813646e205b012fd21e11a4f6
-    with:
-      source_sha: ${{ github.event.pull_request.head.sha || github.sha }}
-      artifact_key: ecs-lab-pages-v1
-      build_command: bash scripts/build-pages.sh
-      artifact_paths: pages-dist
-      reuse_across_runs: true
-      artifact_retention_days: 7
+  site:
+    name: Build the site
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: |
+            .
+            experiments/tower-wgpu-renderer -> ../../target/tower-wgpu-renderer
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: latest
+      - run: bash scripts/build-pages.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: web/out
+          retention-days: 1
+
+  browser:
+    name: ${{ matrix.tests }} on ${{ matrix.device }}
+    needs: site
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [desktop, phone]
+        tests: [site, journeys]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: latest
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: site
+          path: web/out
+      - name: Test in a browser with software WebGPU
+        working-directory: web
+        run: |
+          bun install --frozen-lockfile
+          bunx playwright install --with-deps chromium
+          bun run test:browser --project=${{ matrix.device }} ${{ matrix.tests }}.spec
 
   ecs-evidence:
     if: github.event_name == 'pull_request'
@@ -106,12 +162,41 @@ jobs:
   merge-ready:
     name: ${{ github.event_name == 'pull_request' && 'merge-ready' || 'validation-summary' }}
     if: always()
-    needs: ["validate", "ecs-evidence"]
+    needs: ["validate", "site", "browser", "ecs-evidence"]
     runs-on: ubuntu-latest
     steps:
       - name: Require successful validation
         uses: moritzbrantner/reusable-workflows/.github/actions/merge-ready@b0f25f241d76af2584dfc9e375084ff5c5cb97da
         with:
           needs: ${{ toJSON(needs) }}
-          required: '["validate", "ecs-evidence"]'
+          required: '["validate", "site", "browser", "ecs-evidence"]'
           allow-skipped: ${{ github.event_name != 'pull_request' && '["ecs-evidence"]' || '[]' }}
+
+  # Publishes exactly the site that was tested.
+  deploy:
+    name: Deploy Pages
+    needs: merge-ready
+    if: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: site
+          path: out
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
+        with:
+          path: out
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5

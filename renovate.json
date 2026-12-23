@@ -14,6 +14,16 @@
         "digest"
       ],
       "groupName": "git-pinned crate revisions"
+    },
+    {
+      "description": "ui is pinned to its dist branch; digest updates would move it to a source commit.",
+      "matchPackageNames": [
+        "@moritzbrantner/ui"
+      ],
+      "matchUpdateTypes": [
+        "digest"
+      ],
+      "enabled": false
     }
   ]
 }
