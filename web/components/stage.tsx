@@ -112,7 +112,7 @@ export function Stage<Frame>(props: { scene: Scene<Frame>; frame: Frame; label: 
         role="application"
         aria-label={`${label}. Drag to turn, hold Shift to move, use the wheel or plus and minus to zoom, arrow keys to turn.`}
         tabIndex={0}
-        className="relative h-[min(62vh,34rem)] min-h-72 cursor-grab touch-pan-y overflow-hidden rounded-lg border active:cursor-grabbing"
+        className="relative h-80 sm:h-[min(62vh,34rem)] cursor-grab touch-pan-y overflow-hidden rounded-lg border active:cursor-grabbing"
         onPointerDown={press}
         onPointerMove={move}
         onPointerUp={release}

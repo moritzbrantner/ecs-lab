@@ -26,7 +26,7 @@ export const physicsScenes = [
     label: "Tower",
     title: "A heavy ball hits a tower",
     description:
-      "Thirty blocks stand still until the ball arrives. Every spin comes from a collision.",
+      "Thirty blocks stand still until the ball arrives. Every block that spins was hit.",
     steps: (rust) => rust.physics_tower_demo_max_steps(),
     scene: tower,
   },
