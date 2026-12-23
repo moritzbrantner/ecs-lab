@@ -9,7 +9,7 @@ import { type Camera, type Vec3, project, viewProjection } from "../../lib/camer
 import { overlappingPairs } from "../../lib/pairs";
 import { instantiateRust } from "../../lib/rust";
 import { die } from "../../lib/scenes/die";
-import { countOwn, countWorkload, parseCommitted, storages, workloads } from "../../lib/storage";
+import { countOwn, countWorkload, parseCommitted, storages, workloads } from "../../lib/benchmarks";
 import {
   type Entity,
   addEntity,
