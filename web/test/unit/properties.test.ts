@@ -52,6 +52,12 @@ test("Rust accepts every world, and its pairs are exactly the boxes that overlap
           .map((right) => [left.id, right.id]),
       );
       expect(frame.touching).toEqual(expected as [number, number][]);
+      // The compute shader gets these corners instead.
+      frame.entities.forEach(({ nowX, nowY, half }, index) => {
+        const { min, max } = frame.bounds[index]!;
+        expect([min[0]! + half, min[1]! + half]).toEqual([nowX, nowY]);
+        expect([max[0]! - half, max[1]! - half]).toEqual([nowX, nowY]);
+      });
     }),
   );
 });
@@ -103,9 +109,10 @@ test("every pair has its own bit", () => {
 });
 
 const camera: fc.Arbitrary<Camera> = fc.record({
-  yaw: fc.double({ min: -360, max: 360, noNaN: true }),
-  pitch: fc.double({ min: -70, max: 78, noNaN: true }),
-  radius: fc.double({ min: 12, max: 110, noNaN: true }),
+  // Random doubles are mostly tiny, so every angle would look the same.
+  yaw: fc.integer({ min: -360, max: 360 }),
+  pitch: fc.integer({ min: -70, max: 78 }),
+  radius: fc.integer({ min: 12, max: 110 }),
   target: fc.constant<Vec3>([3, 5, -4]),
 });
 const near = (actual: number, wanted: number, tolerance: number) =>
@@ -113,8 +120,8 @@ const near = (actual: number, wanted: number, tolerance: number) =>
 
 test("the camera looks at its target, from its radius, with up as up", () => {
   fc.assert(
-    fc.property(camera, fc.double({ min: 0.4, max: 3, noNaN: true }), (view, aspect) => {
-      const matrix = viewProjection(view, aspect);
+    fc.property(camera, fc.integer({ min: 4, max: 30 }), (view, aspect) => {
+      const matrix = viewProjection(view, aspect / 10);
       const [x, y] = project(view.target, matrix, 1000, 1000)!;
       near(x, 500, 0.1);
       near(y, 500, 0.1);
