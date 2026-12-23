@@ -115,7 +115,7 @@ function Charts({ counts }: { counts: Counts[] }) {
         const none = counts.every((storage) => storage[counter] === 0);
         return (
           <section key={counter} aria-label={label} className="grid content-start gap-2">
-            <h2 className="font-medium">{label}</h2>
+            <h2 className="font-semibold">{label}</h2>
             {none ? (
               <p className="text-sm text-muted-foreground">None in any storage</p>
             ) : (
@@ -267,7 +267,7 @@ function AllCounts({ committed }: Props) {
       <SurfaceContent className="grid gap-4">
         <Table
           ariaLabel="All counts"
-          className="[&_.mb-native-table__scroll]:max-h-96"
+          className="[&>div]:max-h-96"
           columns={columns}
           density="compact"
           rowKey={({ workload, storage }) => `${workload} ${storage}`}
