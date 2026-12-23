@@ -1,10 +1,4 @@
 @import "@moritzbrantner/ui/studio/styles.css";
 @import "@moritzbrantner/ui/component-sources.css";
-
-:root {
-  --series-1: #257de0;
-}
-
-.dark {
-  --series-1: #338ced;
-}
+@import "@moritzbrantner/charts/plain.css" layer(components);
+@import "@moritzbrantner/tables/table.css" layer(components);

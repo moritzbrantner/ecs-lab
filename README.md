@@ -22,7 +22,7 @@ The 3D crate owns `BouncingRoom3dScenario`: 48 spinning dynamic boxes with varie
 
 - **World** edits the components of up to 24 entities. Rust computes every step and reports which entities overlap.
 - **Physics** (`/physics/?scene=tower&step=120`) replays four Rapier simulations: the dense `BouncingRoom3dScenario`, a tower, a die and six materials. Every frame shown is a Rust step at 60 Hz.
-- **Storage** (`/evidence/`) compares the counted work of the four storages, from the committed `.performance/storage-ratchet.tsv` or for a workload of your own. The page can repeat every committed count in the browser.
+- **Benchmarks** (`/benchmarks/`) compares the counted work of the four storages, from the committed `.performance/storage-ratchet.tsv` or for a workload of your own. The page can repeat every committed count in the browser.
 
 JavaScript owns only interaction state and visualization. Camera input never reaches the physics engine.
 

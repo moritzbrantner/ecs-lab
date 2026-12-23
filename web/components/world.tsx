@@ -170,8 +170,8 @@ function WorldPicture(props: {
             width={half * 2}
             height={half * 2}
             rx={0.4}
-            className={touching.has(id) ? "fill-destructive/30" : "fill-(--series-1)/30"}
-            stroke={touching.has(id) ? "var(--destructive)" : "var(--series-1)"}
+            className={touching.has(id) ? "fill-destructive/30" : "fill-(--charts-series-1)/30"}
+            stroke={touching.has(id) ? "var(--destructive)" : "var(--charts-series-1)"}
             strokeWidth={id === selected ? 0.8 : 0.25}
           />
           <text

@@ -39,7 +39,7 @@ export function addressOf(place: Place): string {
     const { id } = workloads[place.workload]!;
     if (id) search.set("workload", id);
   }
-  const path = { world: "/", physics: "/physics/", storage: "/evidence/" }[place.page];
+  const path = { world: "/", physics: "/physics/", storage: "/benchmarks/" }[place.page];
   return path + (search.size > 0 ? `?${search}` : "");
 }
 
@@ -48,7 +48,7 @@ type World = { entities: number; steps: number };
 const freshWorld: World = { entities: 3, steps: 4 };
 
 export type Event =
-  | { type: "OPEN"; link: "World" | "Physics" | "Storage" }
+  | { type: "OPEN"; link: "World" | "Physics" | "Benchmarks" }
   | { type: "SCENE"; scene: Scene }
   | { type: "WORKLOAD"; workload: string }
   | { type: "BACK" | "FORWARD" | "RELOAD" }
@@ -58,7 +58,7 @@ export type Event =
 export const events: Event[] = [
   { type: "OPEN", link: "World" },
   { type: "OPEN", link: "Physics" },
-  { type: "OPEN", link: "Storage" },
+  { type: "OPEN", link: "Benchmarks" },
   ...(Object.keys(scenes) as Scene[]).map((scene) => ({ type: "SCENE", scene }) as const),
   ...Object.keys(workloads).map((workload) => ({ type: "WORKLOAD", workload }) as const),
   { type: "BACK" },
@@ -101,7 +101,7 @@ function next(context: Context, event: Event): Context | undefined {
         {
           World: { page: "world" } as const,
           Physics: { page: "physics", scene: "Room", step: 0 } as const,
-          Storage: { page: "storage", workload: usual } as const,
+          Benchmarks: { page: "storage", workload: usual } as const,
         }[event.link],
       );
     case "SCENE":

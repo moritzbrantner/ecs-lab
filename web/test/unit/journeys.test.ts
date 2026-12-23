@@ -12,7 +12,7 @@ test("the journeys reach every screen and use every action", () => {
   expect(reached("/ ")).toBe(3 * 2);
   // Every scene at its first and second step.
   expect(reached("/physics/")).toBe(Object.keys(scenes).length * 2);
-  expect(reached("/evidence/")).toBe(Object.keys(workloads).length);
+  expect(reached("/benchmarks/")).toBe(Object.keys(workloads).length);
   expect(new Set(covered.map(([, action]) => action))).toEqual(new Set(events.map(name)));
   expect(journeys.length).toBeLessThan(15);
 });
