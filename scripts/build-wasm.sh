@@ -31,4 +31,6 @@ out=web/public/pkg
 rm -rf "$out"
 mkdir -p "$out"
 cp target/wasm32-unknown-unknown/release/ecs_web_demo.wasm "$out/"
-cp target/tower-wgpu-bindgen/tower_wgpu_renderer.js target/tower-wgpu-bindgen/tower_wgpu_renderer_bg.wasm "$out/"
+cp target/tower-wgpu-bindgen/tower_wgpu_renderer_bg.wasm "$out/"
+# Without the comments of wasm-bindgen, because one of them breaks a rule of the repository checks.
+grep -vE '^[[:space:]]*//' target/tower-wgpu-bindgen/tower_wgpu_renderer.js > "$out/tower_wgpu_renderer.js"

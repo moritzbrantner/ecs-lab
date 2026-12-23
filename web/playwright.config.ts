@@ -1,7 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const port = process.env.PORT ?? "4405";
-const url = `http://localhost:${port}/ecs-lab/`;
+import { previewUrl } from "./scripts/preview-url";
 
 export default defineConfig({
   testDir: "test/browser",
@@ -11,7 +10,7 @@ export default defineConfig({
   workers: 2,
   forbidOnly: Boolean(process.env.CI),
   use: {
-    baseURL: url,
+    baseURL: previewUrl,
     // Software WebGPU, so the shaders really run on machines without a GPU.
     launchOptions: {
       args: [
@@ -30,8 +29,7 @@ export default defineConfig({
   ],
   webServer: {
     command: "bun run preview",
-    env: { PORT: port },
-    url,
+    url: previewUrl,
     reuseExistingServer: false,
   },
 });
