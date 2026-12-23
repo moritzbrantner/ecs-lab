@@ -192,6 +192,8 @@ test("the counts are the same in this browser as in the repository", async ({ pa
 
 test("the charts show the numbers of the table", async ({ page }) => {
   await page.goto("benchmarks/?workload=churn-128");
+  // The page arrives with the usual workload and reads the address when its code has started.
+  await expect(page.getByLabel("Workload", { exact: true })).toHaveValue("churn-128");
   const [header, ...rows] = await page
     .getByRole("table", { name: "All counts" })
     .getByRole("row")
