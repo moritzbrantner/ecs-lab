@@ -1,19 +1,13 @@
 "use client";
 
+import { ChartBars } from "@moritzbrantner/charts/plain";
+import { Table, type TableColumnDef } from "@moritzbrantner/tables/table";
 import { Button } from "@moritzbrantner/ui/components/stable/button";
 import { Label } from "@moritzbrantner/ui/components/stable/label";
 import {
   NativeSelect,
   NativeSelectOption,
 } from "@moritzbrantner/ui/components/stable/native-select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@moritzbrantner/ui/components/stable/table";
 import {
   PageContent,
   PageDescription,
@@ -40,13 +34,13 @@ import {
   counters,
   storages,
   workloads,
-} from "../lib/storage";
+} from "../lib/benchmarks";
 import { useRust } from "../lib/use-rust";
 import { ValueSlider } from "./value-slider";
 
 type Props = { committed: Committed };
 
-export function Storage({ committed }: Props) {
+export function Benchmarks({ committed }: Props) {
   return (
     <PageContent>
       <PageHeader>
@@ -118,44 +112,27 @@ function Charts({ counts }: { counts: Counts[] }) {
   return (
     <div className="grid gap-x-8 gap-y-6 lg:grid-cols-2">
       {charts.map(({ counter, label }) => {
-        const largest = Math.max(...counts.map((storage) => storage[counter]));
+        const none = counts.every((storage) => storage[counter] === 0);
         return (
           <section key={counter} aria-label={label} className="grid content-start gap-2">
             <h2 className="font-medium">{label}</h2>
-            {largest === 0 ? (
+            {none ? (
               <p className="text-sm text-muted-foreground">None in any storage</p>
             ) : (
-              <ul className="grid gap-1.5 text-sm">
-                {storages.map((storage, index) => (
-                  <Bar
-                    key={storage.id}
-                    label={storage.label}
-                    value={counts[index]![counter]}
-                    largest={largest}
-                  />
-                ))}
-              </ul>
+              <ChartBars
+                ariaLabel={label}
+                bars={storages.map((storage, index) => ({
+                  id: storage.id,
+                  label: storage.label,
+                  value: counts[index]![counter],
+                }))}
+                formatValue={formatCount}
+              />
             )}
           </section>
         );
       })}
     </div>
-  );
-}
-
-function Bar({ label, value, largest }: { label: string; value: number; largest: number }) {
-  return (
-    <li className="grid gap-x-4 gap-y-0.5 sm:grid-cols-[13rem_1fr] sm:items-center">
-      <span>{label}</span>
-      <span className="flex items-center gap-2">
-        <span
-          aria-hidden="true"
-          className="h-3.5 rounded-r-sm bg-(--series-1)"
-          style={{ width: `max(${value && 2}px, calc((100% - 5rem) * ${value / largest}))` }}
-        />
-        <span className="tabular-nums">{formatCount(value)}</span>
-      </span>
-    </li>
   );
 }
 
@@ -268,6 +245,19 @@ function Storages() {
   );
 }
 
+type Row = { workload: string; storage: string; counts: Counts };
+
+const columns: TableColumnDef<Row>[] = [
+  { id: "workload", header: "Workload", accessor: "workload", cellClassName: "whitespace-nowrap" },
+  { id: "storage", header: "Storage", accessor: "storage", cellClassName: "whitespace-nowrap" },
+  ...counters.map((name): TableColumnDef<Row> => ({
+    id: name,
+    header: name.replaceAll("_", " "),
+    align: "end",
+    accessor: ({ counts }) => formatCount(counts[name]),
+  })),
+];
+
 function AllCounts({ committed }: Props) {
   return (
     <Surface aria-label="All counts" className="grid gap-4">
@@ -275,36 +265,20 @@ function AllCounts({ committed }: Props) {
         <SurfaceTitle>All counts</SurfaceTitle>
       </SurfaceHeader>
       <SurfaceContent className="grid gap-4">
-        <div className="max-h-96 overflow-auto">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Workload</TableHead>
-                <TableHead>Storage</TableHead>
-                {counters.map((name) => (
-                  <TableHead key={name} className="text-right">
-                    {name.replaceAll("_", " ")}
-                  </TableHead>
-                ))}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {workloads.flatMap(({ id }) =>
-                storages.map((storage, index) => (
-                  <TableRow key={`${id} ${storage.id}`} className="tabular-nums">
-                    <TableCell>{id}</TableCell>
-                    <TableCell>{storage.id}</TableCell>
-                    {counters.map((name) => (
-                      <TableCell key={name} className="text-right">
-                        {formatCount(committed[id]![index]![name])}
-                      </TableCell>
-                    ))}
-                  </TableRow>
-                )),
-              )}
-            </TableBody>
-          </Table>
-        </div>
+        <Table
+          ariaLabel="All counts"
+          className="[&_.mb-native-table__scroll]:max-h-96"
+          columns={columns}
+          density="compact"
+          rowKey={({ workload, storage }) => `${workload} ${storage}`}
+          rows={workloads.flatMap(({ id }) =>
+            storages.map((storage, index) => ({
+              workload: id,
+              storage: storage.id,
+              counts: committed[id]![index]!,
+            })),
+          )}
+        />
         <p className="flex flex-wrap gap-4 text-sm">
           <a className="underline" href={sourceOf("crates/storage-matrix/src/lib.rs")}>
             Workloads and counting code

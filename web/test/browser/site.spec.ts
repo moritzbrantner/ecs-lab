@@ -185,13 +185,34 @@ test("every scene is drawn without WebGPU", async ({ page }) => {
 });
 
 test("the counts are the same in this browser as in the repository", async ({ page }) => {
-  await page.goto("evidence/");
+  await page.goto("benchmarks/");
   await page.getByRole("button", { name: "Count again on this device" }).click();
   await expect(page.getByRole("status")).toHaveText("All 540 counts are the same on this device");
 });
 
+test("the charts show the numbers of the table", async ({ page }) => {
+  await page.goto("benchmarks/?workload=churn-128");
+  const [header, ...rows] = await page
+    .getByRole("table", { name: "All counts" })
+    .getByRole("row")
+    .evaluateAll((all) => all.map((row) => [...row.children].map((cell) => cell.textContent)));
+  expect(rows).toHaveLength(36);
+  const shown = rows.filter(([workload]) => workload === "churn-128");
+  for (const [chart, counter] of [
+    ["Lookups of a second component", "component lookups"],
+    ["Moves into another table", "structural table transitions"],
+    ["Updates of the stored query", "query cache updates"],
+  ] as const) {
+    const values = await page
+      .getByRole("list", { name: chart })
+      .getByRole("listitem")
+      .evaluateAll((items) => items.map((item) => item.children[1]!.textContent));
+    expect(values).toEqual(shown.map((cells) => cells[header!.indexOf(counter)]));
+  }
+});
+
 test("an own workload is counted while the sliders move", async ({ page }) => {
-  await page.goto("evidence/?workload=own");
+  await page.goto("benchmarks/?workload=own");
   const visited = page.getByRole("region", { name: "Entities visited to move them" });
   // 500 entities, 8 rounds, every second one moves.
   await expect(visited.getByRole("listitem").first()).toHaveText("Ordered map4,000");

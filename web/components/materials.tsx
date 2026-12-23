@@ -35,10 +35,10 @@ function Path(props: { trace: Trace; step: number; width: number; height: number
         <polyline
           points={points.map((point) => place(point).join()).join(" ")}
           fill="none"
-          stroke="var(--series-1)"
+          stroke="var(--charts-series-1)"
           strokeWidth={1.2}
         />
-        <circle cx={x} cy={y} r={4} fill="var(--series-1)" />
+        <circle cx={x} cy={y} r={4} fill="var(--charts-series-1)" />
       </svg>
       <figcaption className="text-sm">
         <span className="block font-medium">{name}</span>
