@@ -176,7 +176,8 @@ jobs:
   deploy:
     name: Deploy Pages
     needs: merge-ready
-    if: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+    # ecs-evidence is skipped on main. Without the explicit result, GitHub would skip this job too.
+    if: ${{ !cancelled() && needs.merge-ready.result == 'success' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
