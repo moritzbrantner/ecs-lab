@@ -1,0 +1,10 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc b6f5ea5d5f1c574d5737ef89d5af473d5cd8446d66b986b6ad981594ff9ddb82 # shrinks to [Spawn(EntityId(0)), Spawn(EntityId(257)), Spawn(EntityId(0)), Spawn(EntityId(2)), SetVelocity(EntityId(2), Velocity { x: 0, y: 0, z: 0 }), SetVelocity(EntityId(0), Velocity { x: 0, y: 0, z: 0 }), SetVelocity(EntityId(257), Velocity { x: 0, y: 0, z: 0 }), Despawn(EntityId(0))]
+cc 9419d6df3709a6ade7a5bf41064858688ae60209205da0d8705470b4e346ce84 # shrinks to [Spawn(EntityId(256)), Spawn(EntityId(4294967295)), SetPosition(EntityId(4294967295), Position { x: 0, y: 0, z: 0 }), SetVelocity(EntityId(256), Velocity { x: 0, y: 0, z: 0 }), SetPosition(EntityId(256), Position { x: 0, y: 0, z: 0 }), RemovePosition(EntityId(4294967295)), Integrate { ticks: 0 }]
+cc d9633c41f866eaba0873694178457a2c8a668f066df4b4bcad1eb18afa8f13e9 # shrinks to [Spawn(EntityId(0)), SetPosition(EntityId(0), Position { x: 0, y: 0, z: 0 }), Spawn(EntityId(256)), SetPosition(EntityId(256), Position { x: 0, y: 0, z: 0 }), RemovePosition(EntityId(0))]
+cc 72058078788d4e7c29fc372e14071ab636e122a76ee6e8d350b4915356fdea52 # shrinks to [Spawn(EntityId(1)), SetVelocity(EntityId(1), Velocity { x: 0, y: 0, z: 0 }), Spawn(EntityId(255)), SetVelocity(EntityId(255), Velocity { x: 0, y: 0, z: 0 }), RemoveVelocity(EntityId(1))]
