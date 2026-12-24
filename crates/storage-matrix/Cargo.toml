@@ -13,7 +13,7 @@ ecs-sparse-set = { path = "../sparse-set" }
 ecs-workload = { path = "../workload" }
 
 [dev-dependencies]
-proptest = { version = "1.7.0", default-features = false, features = ["std"] }
+proptest = { version = "=1.12.0", default-features = false, features = ["std"] }
 
 [lints]
 workspace = true
