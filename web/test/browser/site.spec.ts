@@ -57,6 +57,22 @@ const drawn = async (page: Page) => difference(page, await shoot(page));
 const changeSince = async (page: Page, before: string) =>
   difference(page, before, await shoot(page));
 
+test("every page names this lab in its tab and its link preview", async ({ page }) => {
+  for (const [path, title] of [
+    ["./", "World · ECS Lab"],
+    ["physics/", "Physics · ECS Lab"],
+    ["benchmarks/", "Benchmarks · ECS Lab"],
+  ] as const) {
+    await page.goto(path);
+    await expect(page).toHaveTitle(title);
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+      "content",
+      "https://moritzbrantner.github.io/ui/previews/ecs-lab.png",
+    );
+    await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", /^data:image\/svg/);
+  }
+});
+
 test("changing a component moves the entity, and touching entities are named", async ({ page }) => {
   await page.goto("./");
   await expect(page.getByRole("status").first()).toHaveText(
