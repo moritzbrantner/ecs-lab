@@ -497,11 +497,8 @@ fn resolve_pair(left: &mut BodyState, right: &mut BodyState) -> Result<PairOutco
         left.refresh_geometry()?;
         right.refresh_geometry()?;
     }
-    let normal_impulsed = if approaching {
-        apply_normal_response(left, right, axis, restitution_milli)
-    } else {
-        false
-    };
+    let normal_impulsed =
+        approaching && apply_normal_response(left, right, axis, restitution_milli);
     let friction_applied = apply_contact_friction(left, right, axis.tangent(), friction_milli);
 
     Ok(PairOutcome {
