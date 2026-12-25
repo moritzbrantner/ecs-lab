@@ -1,6 +1,7 @@
 import type { Box } from "../boxes";
 import type { Vec3 } from "../camera";
 import { drawBoxes, wireOf } from "../draw";
+import { formatCount } from "../format";
 import { type Bounds, overlappingPairs } from "../pairs";
 import { type Rust, readWords } from "../rust";
 import type { Scene } from "./scene";
@@ -88,6 +89,9 @@ export const room: Scene<RoomFrame> = {
   },
   facts: ({ bodies, touching }) => [
     ["Moving bodies", String(bodies.filter(({ fixed }) => !fixed).length)],
-    ["Pairs whose boxes overlap", String(touching.length)],
+    [
+      "Pairs whose boxes overlap",
+      `${touching.length} of ${formatCount((bodies.length * (bodies.length - 1)) / 2)}`,
+    ],
   ],
 };

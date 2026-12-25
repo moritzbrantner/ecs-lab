@@ -131,8 +131,16 @@ export function Stage<Frame>(props: { scene: Scene<Frame>; frame: Frame; label: 
         <canvas ref={flat} hidden={renderer?.onGpu} className="absolute inset-0 size-full" />
       </div>
       <div className="flex items-center justify-between gap-2 text-sm text-muted-foreground">
-        <span data-renderer>{renderer ? `Drawn by ${renderer.name}` : "Starting"}</span>
-        <Button variant="outline" size="sm" onClick={() => setCamera(scene.camera)}>
+        <div className="grid gap-0.5">
+          <span className="pointer-coarse:hidden">
+            Drag or use the arrow keys to turn, scroll to zoom, hold Shift and drag to move
+          </span>
+          <span className="hidden pointer-coarse:inline">
+            Drag sideways to turn, use two fingers to zoom and move
+          </span>
+          <span data-renderer>{renderer ? `Drawn by ${renderer.name}` : "Starting"}</span>
+        </div>
+        <Button variant="outline" className="shrink-0" onClick={() => setCamera(scene.camera)}>
           Reset camera
         </Button>
       </div>
