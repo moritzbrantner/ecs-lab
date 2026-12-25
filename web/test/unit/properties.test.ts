@@ -9,7 +9,14 @@ import { type Camera, type Vec3, project, viewProjection } from "../../lib/camer
 import { overlappingPairs } from "../../lib/pairs";
 import { instantiateRust } from "../../lib/rust";
 import { die } from "../../lib/scenes/die";
-import { countOwn, countWorkload, parseCommitted, storages, workloads } from "../../lib/benchmarks";
+import {
+  conclusionOf,
+  countOwn,
+  countWorkload,
+  parseCommitted,
+  storages,
+  workloads,
+} from "../../lib/benchmarks";
 import {
   type Entity,
   addEntity,
@@ -158,6 +165,20 @@ test("the committed counts are what this build counts", () => {
   for (const [index, { id }] of workloads.entries()) {
     expect(countWorkload(rust, index)).toEqual(committed[id]!);
   }
+});
+
+test("the conclusion says which storage does what", () => {
+  const committed = parseCommitted(read("../.performance/storage-ratchet.tsv").toString());
+  expect(conclusionOf(committed["quarter-1024"]!)).toBe(
+    "To move the entities, the ordered map visits them 8,192 times, each of the others 2,048 times. " +
+      "Other work differs: the sparse set looks up a second component 2,048 times, " +
+      "the stored query is updated 256 times, " +
+      "and the archetype table moves an entity to another table 1,280 times.",
+  );
+  expect(conclusionOf(committed["no-match-1024"]!)).toStartWith(
+    "Nothing moves. The ordered map still visits an entity 8,192 times, the others never.",
+  );
+  expect(conclusionOf(committed["empty"]!)).toBe("Nothing moves, so no storage visits an entity.");
 });
 
 test("movement costs each storage what its layout predicts", () => {
