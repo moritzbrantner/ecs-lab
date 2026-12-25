@@ -36,7 +36,7 @@ export function PairCheck(props: {
 
   return (
     <div className="grid gap-1 text-sm">
-      <label className="flex items-center gap-2">
+      <label className="flex min-h-10 items-center gap-2">
         <Checkbox checked={on} onCheckedChange={(checked) => change(checked === true)} />
         Check pairs on the GPU
       </label>

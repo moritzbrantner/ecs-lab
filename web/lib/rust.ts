@@ -88,7 +88,9 @@ export function loadRust(): Promise<Rust> {
 }
 
 async function download() {
-  const response = await fetch(`${base}/pkg/ecs_web_demo.wasm`);
+  const response = await fetch(`${base}/pkg/ecs_web_demo.wasm`).catch(() => {
+    throw new Error("The WebAssembly module did not load. Check the connection.");
+  });
   if (!response.ok) throw new Error(`The WebAssembly module did not load (${response.status}).`);
   return instantiateRust(await response.arrayBuffer());
 }

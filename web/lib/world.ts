@@ -29,7 +29,41 @@ export const fields: { id: Field; label: string; min: number; max: number; step:
 
 /** Rust counts bounce and friction in thousandths. */
 export const showField = (id: Field, value: number) =>
-  id === "restitution" || id === "friction" ? (value / 1000).toFixed(1) : String(value);
+  scaleOf(id) === 1
+    ? String(value)
+    : new Intl.NumberFormat("en", { minimumFractionDigits: 1 }).format(value / scaleOf(id));
+
+export const scaleOf = (id: Field) => (id === "restitution" || id === "friction" ? 1000 : 1);
+
+/** The three components that Rust stores for an entity, and the values in each. */
+export const components: { label: string; note: string; values: [Field, string][] }[] = [
+  {
+    label: "Position",
+    note: "at the start",
+    values: [
+      ["x", "x"],
+      ["y", "y"],
+    ],
+  },
+  {
+    label: "Velocity",
+    note: "units per step",
+    values: [
+      ["vx", "x"],
+      ["vy", "y"],
+    ],
+  },
+  {
+    label: "Body",
+    note: "size, mass and material",
+    values: [
+      ["half", "Half width"],
+      ["mass", "Mass"],
+      ["restitution", "Bounce"],
+      ["friction", "Friction"],
+    ],
+  },
+];
 
 export const maxEntities = 24;
 export const maxSteps = 8;
