@@ -14,8 +14,8 @@ crate-type = ["cdylib"]
 
 [dependencies]
 bytemuck = { version = "=1.25.2", features = ["derive"] }
-js-sys = "=0.3.107"
-wasm-bindgen = "=0.2.130"
-wasm-bindgen-futures = "=0.4.80"
-web-sys = { version = "=0.3.107", features = ["HtmlCanvasElement"] }
+js-sys = "=0.3.108"
+wasm-bindgen = "=0.2.131"
+wasm-bindgen-futures = "=0.4.81"
+web-sys = { version = "=0.3.108", features = ["HtmlCanvasElement"] }
 wgpu = { version = "=30.0.2", default-features = false, features = ["webgpu", "wgsl"] }
