@@ -17,7 +17,7 @@ export const physicsScenes = [
     label: "Room",
     title: "48 bodies in a closed room",
     description:
-      "They differ in size, mass, bounce, friction and spin. The front, the right wall and the ceiling are there but not drawn.",
+      "Bodies that meet have to push each other, but only a few of all possible pairs are ever close enough. They differ in size, mass, bounce, friction and spin. The front, the right wall and the ceiling are there but not drawn.",
     steps: (rust) => rust.physics_demo_max_steps(),
     scene: room,
   },
@@ -43,7 +43,8 @@ export const physicsScenes = [
     id: "materials",
     label: "Materials",
     title: "Six materials, same throw",
-    description: "Mass, shape and start are the same. Only bounce and friction differ.",
+    description:
+      "The more bounce, the higher a body jumps back. With enough friction it stops where it lands. Mass, shape and start are the same.",
     steps: (rust) => rust.physics_material_demo_max_steps(),
   },
 ] as const satisfies (Entry & { scene?: unknown })[];

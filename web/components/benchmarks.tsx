@@ -29,6 +29,7 @@ import {
   type Counts,
   type Own,
   charts,
+  conclusionOf,
   countOwn,
   countWorkload,
   counters,
@@ -36,7 +37,8 @@ import {
   workloads,
 } from "../lib/benchmarks";
 import { useRust } from "../lib/use-rust";
-import { ValueSlider } from "./value-slider";
+import { Loading } from "./loading";
+import { NumberField } from "./number-field";
 
 type Props = { committed: Committed };
 
@@ -111,6 +113,7 @@ function Comparison(props: Props & { workload: string; show(workload: string): v
 function Charts({ counts }: { counts: Counts[] }) {
   return (
     <div className="grid gap-x-8 gap-y-6 lg:grid-cols-2">
+      <p className="max-w-prose lg:col-span-2">{conclusionOf(counts)}</p>
       {charts.map(({ counter, label }) => {
         const none = counts.every((storage) => storage[counter] === 0);
         return (
@@ -137,7 +140,7 @@ function Charts({ counts }: { counts: Counts[] }) {
 }
 
 function OwnWorkload() {
-  const { rust, problem } = useRust();
+  const { rust, problem, retry } = useRust();
   const [chosen, setChosen] = useState<Own>({
     churn: false,
     entities: 500,
@@ -159,33 +162,34 @@ function OwnWorkload() {
             <NativeSelectOption value="churn">Components come and go</NativeSelectOption>
           </NativeSelect>
         </div>
-        <ValueSlider
-          label="Entities"
+        <NumberField
+          name="Entities"
           value={chosen.entities}
-          shown={formatCount(chosen.entities)}
           min={0}
           max={2000}
           step={50}
           change={(entities) => setChosen({ ...chosen, entities })}
         />
-        <ValueSlider
-          label="Rounds"
+        <NumberField
+          name="Rounds"
           value={chosen.rounds}
           min={0}
           max={16}
           change={(rounds) => setChosen({ ...chosen, rounds })}
         />
-        <ValueSlider
-          label="Entities per moving one"
-          value={chosen.every}
-          shown={chosen.churn ? "all move" : String(chosen.every)}
-          min={1}
-          max={64}
-          disabled={chosen.churn}
-          change={(every) => setChosen({ ...chosen, every })}
-        />
+        {chosen.churn ? (
+          <p className="text-sm text-muted-foreground">Every entity moves in this kind.</p>
+        ) : (
+          <NumberField
+            name="Entities per moving one"
+            value={chosen.every}
+            min={1}
+            max={64}
+            change={(every) => setChosen({ ...chosen, every })}
+          />
+        )}
       </div>
-      {counts ? <Charts counts={counts} /> : <p role="status">{problem ?? "Loading"}</p>}
+      {counts ? <Charts counts={counts} /> : <Loading problem={problem} retry={retry} />}
     </>
   );
 }
@@ -248,7 +252,7 @@ function Storages() {
 type Row = { workload: string; storage: string; counts: Counts };
 
 const columns: TableColumnDef<Row>[] = [
-  { id: "workload", header: "Workload", accessor: "workload", cellClassName: "whitespace-nowrap" },
+  { id: "workload", header: "Workload", accessor: "workload", cellClassName: "min-w-36" },
   { id: "storage", header: "Storage", accessor: "storage", cellClassName: "whitespace-nowrap" },
   ...counters.map((name): TableColumnDef<Row> => ({
     id: name,
@@ -265,16 +269,19 @@ function AllCounts({ committed }: Props) {
         <SurfaceTitle>All counts</SurfaceTitle>
       </SurfaceHeader>
       <SurfaceContent className="grid gap-4">
+        <p className="text-sm text-muted-foreground">
+          Scroll inside the table for all {workloads.length} workloads and {counters.length} counts.
+        </p>
         <Table
           ariaLabel="All counts"
           className="[&>div]:max-h-96"
           columns={columns}
           density="compact"
           rowKey={({ workload, storage }) => `${workload} ${storage}`}
-          rows={workloads.flatMap(({ id }) =>
+          rows={workloads.flatMap(({ id, label }) =>
             storages.map((storage, index) => ({
-              workload: id,
-              storage: storage.id,
+              workload: label,
+              storage: storage.label,
               counts: committed[id]![index]!,
             })),
           )}

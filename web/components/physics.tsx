@@ -17,6 +17,7 @@ import { type RoomFrame, room } from "../lib/scenes/room";
 import type { Scene } from "../lib/scenes/scene";
 import { stepsPerSecond, usePlayback } from "../lib/use-playback";
 import { useRust } from "../lib/use-rust";
+import { Loading } from "./loading";
 import { Materials } from "./materials";
 import { PairCheck } from "./pair-check";
 import { Stage } from "./stage";
@@ -33,7 +34,7 @@ export function Physics() {
 /** `?scene=tower&step=120` opens a scene at a step, and `webgpu=1` checks the pairs. */
 function LinkedPhysics() {
   const [query, setQuery] = useQuery();
-  const { rust, problem } = useRust();
+  const { rust, problem, retry } = useRust();
   const scene = physicsSceneOf(query.get("scene"));
   const webgpu = query.get("webgpu") === "1" ? "1" : undefined;
   const sceneQuery = (id: PhysicsScene["id"]) => (id === physicsScenes[0].id ? undefined : id);
@@ -66,7 +67,7 @@ function LinkedPhysics() {
           }
         />
       ) : (
-        <p role="status">{problem ?? "Loading the physics"}</p>
+        <Loading problem={problem} retry={retry} />
       )}
     </Page>
   );
@@ -198,7 +199,7 @@ function RoomDetails(props: {
     <>
       <PairCheck on={check} change={setCheck} bounds={bounds} words={frame.words} moving={moving} />
       <details className="text-sm">
-        <summary className="cursor-pointer">Overlapping pairs</summary>
+        <summary className="cursor-pointer py-2.5">Overlapping pairs</summary>
         <ul aria-label="Overlapping pairs" className="mt-2 max-h-48 overflow-y-auto">
           {frame.touching.map((pair) => (
             <li key={pair}>{pair}</li>

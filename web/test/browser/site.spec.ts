@@ -101,6 +101,75 @@ test("changing a component moves the entity, and touching entities are named", a
   await expect(page.locator('[data-touching="true"]')).toHaveCount(2);
 });
 
+test("a typed value moves the entity, and a value out of range is explained", async ({ page }) => {
+  await page.goto("./");
+  const row = page.getByRole("row", { name: /^Entity 1/ });
+  const across = page.getByRole("spinbutton", { name: "Position x" });
+  await expect(row.getByRole("cell").last()).toHaveText("-13, 3");
+  await across.fill("-30");
+  await expect(row.getByRole("cell").nth(1)).toHaveText("-30");
+  await across.fill("99");
+  await expect(page.getByText("Only -30 to 30")).toBeVisible();
+  await expect(row.getByRole("cell").nth(1)).toHaveText("-30");
+  await across.press("Enter");
+  await expect(across).toHaveValue("30");
+  await expect(page.getByText("Only -30 to 30")).toHaveCount(0);
+  const bounce = page.getByRole("spinbutton", { name: "Bounce" });
+  await bounce.fill("0.25");
+  await expect(row.getByRole("cell").nth(7)).toHaveText("0.25");
+  await bounce.blur();
+  // The fastest way out of the usual picture. It then shows more of the world.
+  await page.getByRole("spinbutton", { name: "Velocity x" }).fill("4");
+  await page.getByRole("slider", { name: "Physics steps" }).focus();
+  await page.keyboard.press("End");
+  await expect(row.getByRole("cell").last()).toHaveText(/^62, /);
+  const picture = (await page.getByRole("img", { name: /^The world/ }).boundingBox())!;
+  const entity = (await page.locator('[data-entity="1"] rect').boundingBox())!;
+  expect(entity.x + entity.width).toBeLessThanOrEqual(picture.x + picture.width);
+});
+
+test("the world runs, pauses, and stops at the last step", async ({ page }) => {
+  await page.goto("./");
+  const steps = page.getByRole("slider", { name: "Physics steps" });
+  await steps.focus();
+  await page.keyboard.press("Home");
+  await page.getByRole("button", { name: "Run" }).click();
+  // Eight steps take almost three seconds, so the last one is still ahead.
+  await page.getByRole("button", { name: "Pause" }).click();
+  await expect(page.getByRole("button", { name: "Run" })).toBeVisible();
+  await expect(steps).not.toHaveAttribute("aria-valuenow", "8");
+  await page.getByRole("button", { name: "Run" }).click();
+  await expect(steps).toHaveAttribute("aria-valuenow", "8");
+  await expect(page.getByRole("button", { name: "Run" })).toBeVisible();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.getByRole("button", { name: "Reset" }).click();
+  await page.getByRole("button", { name: "Run" }).click();
+  await expect(steps).toHaveAttribute("aria-valuenow", "8");
+});
+
+test("a removed entity and a changed world come back with undo", async ({ page }) => {
+  await page.goto("./");
+  const rows = page.getByRole("row", { name: /^Entity \d/ });
+  await page.getByRole("button", { name: "Entity 2", exact: true }).click();
+  await page.getByRole("button", { name: "Remove entity 2" }).click();
+  await expect(rows).toHaveCount(2);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(rows).toHaveCount(3);
+  await expect(page.getByRole("heading", { name: "Entity 2", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Add entity" }).click();
+  await page.getByRole("button", { name: "Reset" }).click();
+  await expect(rows).toHaveCount(3);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(rows).toHaveCount(4);
+  await expect(page.getByRole("button", { name: "Undo" })).toHaveCount(0);
+});
+
+test("the picture stays in view while a component is changed", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("spinbutton", { name: "Position x" }).focus();
+  await expect(page.getByRole("img", { name: /^The world/ })).toBeInViewport({ ratio: 0.9 });
+});
+
 test("the GPU finds the same pairs as Rust in the world and in the room", async ({ page }) => {
   const same = page.getByRole("status").filter({ hasText: "The GPU finds the same pairs" });
   await page.goto("?webgpu=1");
@@ -215,7 +284,9 @@ test("the charts show the numbers of the table", async ({ page }) => {
     .getByRole("row")
     .evaluateAll((all) => all.map((row) => [...row.children].map((cell) => cell.textContent)));
   expect(rows).toHaveLength(36);
-  const shown = rows.filter(([workload]) => workload === "churn-128");
+  const shown = rows.filter(
+    ([workload]) => workload === "128 entities that lose and regain components",
+  );
   for (const [chart, counter] of [
     ["Lookups of a second component", "component lookups"],
     ["Moves into another table", "structural table transitions"],
@@ -249,6 +320,9 @@ test("a missing module is reported instead of an empty page", async ({ page }) =
   await page.route("**/ecs_web_demo.wasm", (route) => route.fulfill({ status: 404 }));
   await page.goto("physics/");
   await expect(page.getByRole("status")).toHaveText("The WebAssembly module did not load (404).");
+  await page.unroute("**/ecs_web_demo.wasm");
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.locator("[data-renderer]")).toHaveText("Drawn by WebGPU");
   // The browser itself logs the failed download.
   problems.set(page, []);
 });

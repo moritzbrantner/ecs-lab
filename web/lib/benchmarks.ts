@@ -1,3 +1,4 @@
+import { formatCount } from "./format";
 import type { Rust } from "./rust";
 
 /** In the order of `IMPLEMENTATIONS` in crates/storage-matrix. */
@@ -61,6 +62,32 @@ export const charts: { counter: Counter; label: string }[] = [
   { counter: "peak_component_index_slots", label: "Largest component index, in places" },
   { counter: "peak_query_index_slots", label: "Largest query index, in places" },
 ];
+
+const times = (count: number) => (count === 1 ? "once" : `${formatCount(count)} times`);
+
+/** What the charts show, in words. */
+export function conclusionOf(counts: Counts[]): string {
+  const [map, sparse, cached, archetype] = counts as [Counts, Counts, Counts, Counts];
+  const [all, few] = [map.integration_rows_scanned, sparse.integration_rows_scanned];
+  let visits = `To move the entities, the ordered map visits them ${times(all)}, each of the others ${times(few)}.`;
+  if (all === 0) visits = "Nothing moves, so no storage visits an entity.";
+  else if (few === 0) {
+    visits = `Nothing moves. The ordered map still visits an entity ${times(all)}, the others never.`;
+  } else if (all === few)
+    visits = `Each of the four visits the entities ${times(all)} to move them.`;
+
+  const { component_lookups: lookups } = sparse;
+  const { query_cache_updates: updates } = cached;
+  const { structural_table_transitions: moves } = archetype;
+  const work = [
+    lookups > 0 && `the sparse set looks up a second component ${times(lookups)}`,
+    updates > 0 && `the stored query is updated ${times(updates)}`,
+    moves > 0 && `the archetype table moves an entity to another table ${times(moves)}`,
+  ].filter((part) => part !== false);
+  if (work.length === 0) return visits;
+  const list = [work.slice(0, -1).join(", "), work.at(-1)].filter(Boolean).join(", and ");
+  return `${visits} Other work differs: ${list}.`;
+}
 
 /** In the order of `fixtures` in crates/storage-matrix. */
 export const workloads = [
