@@ -18,7 +18,7 @@
   "dependencies": {
     "@moritzbrantner/charts": "github:moritzbrantner/charts#1b73999eee48917f7f5ce2bbd73a1197bed6603a",
     "@moritzbrantner/tables": "github:moritzbrantner/tables#5d008a589514f4a0e5869ed8c8aa93edcc9f9aa4",
-    "@moritzbrantner/ui": "github:moritzbrantner/ui#11c802dad5c0991e3e0e123fabd64b2b58ecdc00",
+    "@moritzbrantner/ui": "github:moritzbrantner/ui#be6e1ccdfb53889190193a2b31c95cf904d90bb2",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"
