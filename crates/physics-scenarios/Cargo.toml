@@ -11,8 +11,8 @@ description = "Deterministic physics scenarios and broad-phase evidence for ECS 
 ecs-physics = { path = "../physics" }
 ecs-reference = { path = "../reference" }
 ecs-workload = { path = "../workload" }
-geometry-kernels = { git = "https://github.com/moritzbrantner/rust-kernels", rev = "fdf6efe72a1e223ead746323b331f0932f344d51" }
-spatial-kernels = { git = "https://github.com/moritzbrantner/rust-kernels", rev = "fdf6efe72a1e223ead746323b331f0932f344d51" }
+geometry-kernels = { git = "https://github.com/moritzbrantner/rust-kernels", rev = "258c3e77f34598b7722a92010631798ca30da1dd" }
+spatial-kernels = { git = "https://github.com/moritzbrantner/rust-kernels", rev = "258c3e77f34598b7722a92010631798ca30da1dd" }
 
 [dev-dependencies]
 ecs-sparse-set = { path = "../sparse-set" }
