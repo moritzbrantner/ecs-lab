@@ -16,8 +16,8 @@
     "check": "bun run format:check && bun run lint && bun run typecheck && bun run test && bun run build"
   },
   "dependencies": {
-    "@moritzbrantner/charts": "github:moritzbrantner/charts#1b73999eee48917f7f5ce2bbd73a1197bed6603a",
-    "@moritzbrantner/tables": "github:moritzbrantner/tables#5d008a589514f4a0e5869ed8c8aa93edcc9f9aa4",
+    "@moritzbrantner/charts": "github:moritzbrantner/charts#7dcb6d33f478ed10dd3e8e5a96505e2350aa6134",
+    "@moritzbrantner/tables": "github:moritzbrantner/tables#5c3d6f60a2f2fcded5dd0f63f112432a0a6a0e81",
     "@moritzbrantner/ui": "github:moritzbrantner/ui#ffad83b4d7a59952475796379dd0484b18893710",
     "next": "16.5.3",
     "react": "19.3.1",
